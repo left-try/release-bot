@@ -36,7 +36,7 @@
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — FastAPI app scaffold: config, auth, telegram sender, webhook route, test suite
+- [x] 01-01-PLAN.md — FastAPI app scaffold: config, auth, telegram sender, webhook route, test suite
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -80,7 +80,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Webhook Foundation | 0/2 | Not started | - |
+| 1. Webhook Foundation | 1/2 | In Progress|  |
 | 2. Routing and CLI | 0/? | Not started | - |
 | 3. Release Notifications | 0/? | Not started | - |
 
