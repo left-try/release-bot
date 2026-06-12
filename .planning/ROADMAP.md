@@ -29,7 +29,11 @@
   2. A POST with a missing or invalid Authorization token receives HTTP 401 and no message is sent
   3. A valid POST receives a JSON response indicating success or failure with a descriptive message
   4. The bot starts from a Docker image using only environment variables for the bot token and shared secret (nothing hardcoded)
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — FastAPI app scaffold: config, auth, telegram sender, webhook route, test suite
+- [ ] 01-02-PLAN.md — Docker packaging: Dockerfile, docker-compose.yml, .dockerignore
 
 ### Phase 2: Routing and CLI
 **Goal**: Incoming requests are routed to the correct Telegram channel(s) based on a project name resolved from a YAML/JSON config file, and a CLI tool wraps the webhook call.
@@ -63,7 +67,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Webhook Foundation | 0/? | Not started | - |
+| 1. Webhook Foundation | 0/2 | Not started | - |
 | 2. Routing and CLI | 0/? | Not started | - |
 | 3. Release Notifications | 0/? | Not started | - |
 
@@ -95,4 +99,4 @@
 
 ---
 *Roadmap created: 2026-06-12*
-*Last updated: 2026-06-12 after initial creation*
+*Last updated: 2026-06-12 after Phase 1 planning*
