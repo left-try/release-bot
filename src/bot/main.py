@@ -3,10 +3,27 @@
 Usage:
     uvicorn bot.main:app --host 0.0.0.0 --port 8080
 """
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from bot.config import get_settings
 from bot.webhook import router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Validate required settings at startup.
+
+    Calling get_settings() here forces pydantic-settings to parse the
+    environment immediately. If any required variable is absent, a
+    ValidationError is raised before uvicorn marks startup as complete
+    and the process exits non-zero — satisfying the DEPLOY-03 constraint.
+    """
+    get_settings()
+    yield
 
 
 def create_app() -> FastAPI:
@@ -15,7 +32,7 @@ def create_app() -> FastAPI:
     Returns:
         Configured FastAPI app with the /webhook route registered.
     """
-    application = FastAPI(title="TG Release Bot")
+    application = FastAPI(title="TG Release Bot", lifespan=lifespan)
     application.include_router(router)
 
     @application.exception_handler(HTTPException)
