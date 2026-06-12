@@ -11,7 +11,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Webhook Foundation** - Authenticated HTTP webhook receives a POST and delivers a message to a Telegram channel
+- [x] **Phase 1: Webhook Foundation** - Authenticated HTTP webhook receives a POST and delivers a message to a Telegram channel (completed 2026-06-12)
 - [ ] **Phase 2: Routing and CLI** - Config-driven project-to-channel routing and CLI convenience wrapper
 - [ ] **Phase 3: Release Notifications** - Structured release message content with Markdown formatting and per-project template overrides
 
@@ -40,7 +40,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Docker packaging: Dockerfile, docker-compose.yml, .dockerignore
+- [x] 01-02-PLAN.md — Docker packaging: Dockerfile, docker-compose.yml, .dockerignore
 
 ### Phase 2: Routing and CLI
 
@@ -80,7 +80,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Webhook Foundation | 1/2 | In Progress|  |
+| 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
 | 2. Routing and CLI | 0/? | Not started | - |
 | 3. Release Notifications | 0/? | Not started | - |
 
