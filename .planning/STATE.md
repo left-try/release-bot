@@ -1,0 +1,61 @@
+# Project State: TG Release Bot
+
+*Last updated: 2026-06-12*
+
+---
+
+## Project Reference
+
+**Core Value:** Any CI/CD pipeline can post a release to the right Telegram channel(s) with one command — no Telegram knowledge required from the pipeline author.
+
+**Current Focus:** Phase 1 — Webhook Foundation
+
+---
+
+## Current Position
+
+**Phase:** 1 — Webhook Foundation
+**Plan:** None started
+**Status:** Not started
+**Progress:** 0/3 phases complete
+
+```
+[Phase 1: Webhook Foundation    ] [ ] Not started
+[Phase 2: Routing and CLI       ] [ ] Not started
+[Phase 3: Release Notifications ] [ ] Not started
+```
+
+---
+
+## Performance Metrics
+
+- Phases complete: 0/3
+- Requirements delivered: 0/17
+- Plans complete: 0/?
+
+---
+
+## Accumulated Context
+
+### Decisions
+
+*(None yet — log key decisions here as they are made)*
+
+### Todos
+
+*(None yet)*
+
+### Blockers
+
+*(None yet)*
+
+---
+
+## Session Continuity
+
+**How to resume:** Read ROADMAP.md for phase structure, then read the current phase's PLAN.md (when created) for the active work.
+
+**Next action:** Run `/gsd-plan-phase 1` to plan Phase 1 (Webhook Foundation).
+
+---
+*State initialized: 2026-06-12*
