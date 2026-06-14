@@ -80,7 +80,15 @@ Plans:
   4. Messages use a sensible default Markdown template when no override is configured
   5. A project entry in the config can declare a custom message template that replaces the default for that project's notifications
 
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+**Wave 1**
+
+- [ ] 03-01-PLAN.md — formatter module (ArtifactLink, ReleasePayload, format_release, escape_html), webhook wiring, structured notification tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 03-02-PLAN.md — per-project template override in ChannelRouter + channels.yaml, webhook template routing, CLI --artifacts argument
 
 ---
 
@@ -90,7 +98,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
 | 2. Routing and CLI | 2/2 | Complete   | 2026-06-14 |
-| 3. Release Notifications | 0/? | Not started | - |
+| 3. Release Notifications | 0/2 | Not started | - |
 
 ---
 
@@ -120,4 +128,4 @@ Plans:
 
 ---
 *Roadmap created: 2026-06-12*
-*Last updated: 2026-06-14 after Phase 2 planning*
+*Last updated: 2026-06-14 after Phase 3 planning*
