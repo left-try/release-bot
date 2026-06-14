@@ -58,8 +58,8 @@ def main() -> None:
         if "=" not in item:
             print(f"Error: --artifacts value must be in 'Name=URL' format, got: {item!r}", file=sys.stderr)
             sys.exit(1)
-        name, url = item.split("=", 1)
-        artifacts.append({"name": name, "url": url})
+        artifact_name, artifact_url = item.split("=", 1)
+        artifacts.append({"name": artifact_name, "url": artifact_url})
 
     payload = {
         "project": args.project,
