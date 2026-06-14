@@ -56,7 +56,15 @@ Plans:
   4. The config file is mounted into the Docker container via a volume at a configurable path
   5. A CLI tool can be used in place of `curl` to post a release, passing project name and other parameters as arguments
 
-**Plans**: TBD
+**Plans**: 2 plans
+Plans:
+**Wave 1**
+
+- [ ] 02-01-PLAN.md — ChannelRouter module, Settings update, webhook fanout handler, routing test suite
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 02-02-PLAN.md — release-notify CLI, pyproject.toml console_scripts, pyyaml dependency, Docker volume mount
 
 ### Phase 3: Release Notifications
 
@@ -81,7 +89,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
-| 2. Routing and CLI | 0/? | Not started | - |
+| 2. Routing and CLI | 0/2 | Not started | - |
 | 3. Release Notifications | 0/? | Not started | - |
 
 ---
@@ -112,4 +120,4 @@ Plans:
 
 ---
 *Roadmap created: 2026-06-12*
-*Last updated: 2026-06-12 after Phase 1 planning*
+*Last updated: 2026-06-14 after Phase 2 planning*
