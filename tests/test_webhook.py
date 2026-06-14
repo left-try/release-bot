@@ -20,7 +20,7 @@ async def test_valid_request_returns_200(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}
@@ -80,7 +80,7 @@ async def test_telegram_failure_returns_500(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             side_effect=httpx.HTTPStatusError(
@@ -128,7 +128,7 @@ async def test_no_real_telegram_calls(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}

@@ -18,7 +18,7 @@ async def test_post_with_artifacts_produces_formatted_message(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}
@@ -56,7 +56,7 @@ async def test_post_without_artifacts_field_is_accepted(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 2}}
@@ -90,7 +90,7 @@ async def test_post_with_multiple_artifacts(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 3}}
@@ -127,7 +127,7 @@ async def test_html_injection_in_project_name_is_escaped(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100123456789"]
+        mock_router_instance.resolve.return_value = (["-100123456789"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 4}}

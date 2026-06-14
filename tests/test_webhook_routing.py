@@ -19,7 +19,7 @@ async def test_known_project_all_channels_succeed(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100A", "-100B"]
+        mock_router_instance.resolve.return_value = (["-100A", "-100B"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}
@@ -52,7 +52,7 @@ async def test_known_project_partial_failure(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100A", "-100B"]
+        mock_router_instance.resolve.return_value = (["-100A", "-100B"], None)
         # First call succeeds, second raises HTTPStatusError
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
@@ -98,7 +98,7 @@ async def test_known_project_total_failure(client):
     with patch("bot.webhook.ChannelRouter") as MockRouter, \
          patch("bot.webhook.TelegramSender") as MockSender:
         mock_router_instance = MockRouter.return_value
-        mock_router_instance.resolve.return_value = ["-100A", "-100B"]
+        mock_router_instance.resolve.return_value = (["-100A", "-100B"], None)
         mock_sender_instance = MockSender.return_value
         mock_sender_instance.send_message = AsyncMock(
             side_effect=httpx.HTTPStatusError(

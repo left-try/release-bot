@@ -28,6 +28,13 @@ def main() -> None:
         required=True,
         help="Release notes or changelog text",
     )
+    parser.add_argument(
+        "--artifacts",
+        action="append",
+        default=[],
+        metavar="NAME=URL",
+        help="Artifact link as 'Name=URL'. Repeat for multiple artifacts.",
+    )
     args = parser.parse_args()
 
     webhook_url = os.environ.get("WEBHOOK_URL")
@@ -46,10 +53,19 @@ def main() -> None:
         "Authorization": f"Bearer {webhook_secret}",
         "Content-Type": "application/json",
     }
+    artifacts = []
+    for item in args.artifacts:
+        if "=" not in item:
+            print(f"Error: --artifacts value must be in 'Name=URL' format, got: {item!r}", file=sys.stderr)
+            sys.exit(1)
+        name, url = item.split("=", 1)
+        artifacts.append({"name": name, "url": url})
+
     payload = {
         "project": args.project,
         "version": args.version,
         "message": args.message,
+        "artifacts": artifacts,
     }
 
     try:

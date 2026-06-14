@@ -41,14 +41,14 @@ async def handle_webhook(
     channel_router = ChannelRouter(settings.routing_config_path)
 
     try:
-        channels = channel_router.resolve(payload.project)
+        channels, template = channel_router.resolve(payload.project)
     except KeyError as exc:
         return JSONResponse(
             content={"ok": False, "detail": exc.args[0]},
             status_code=404,
         )
 
-    text = format_release(payload)
+    text = format_release(payload, template=template) if template is not None else format_release(payload)
 
     async def send_to_channel(chat_id: str) -> dict:
         """Send to a single channel; catch all exceptions for best-effort fanout."""
