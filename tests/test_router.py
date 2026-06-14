@@ -13,7 +13,7 @@ class TestChannelRouter:
     """Verify ChannelRouter loads YAML config and resolves project names."""
 
     def test_load_valid_config(self, tmp_path):
-        """ChannelRouter with valid YAML sets _routes and resolve returns correct list."""
+        """ChannelRouter with valid YAML (list-form) — resolve returns (channels, None) tuple."""
         config_file = tmp_path / "channels.yaml"
         config_file.write_text(
             "projects:\n"
@@ -22,11 +22,12 @@ class TestChannelRouter:
         )
         from bot.router import ChannelRouter
         router = ChannelRouter(str(config_file))
-        result = router.resolve("myapp")
-        assert result == ["-100123456789"]
+        channels, template = router.resolve("myapp")
+        assert channels == ["-100123456789"]
+        assert template is None
 
     def test_resolve_known_project(self, tmp_path):
-        """resolve returns list of all channel IDs for a multi-channel project."""
+        """resolve returns (channels, None) for a multi-channel list-form project."""
         config_file = tmp_path / "channels.yaml"
         config_file.write_text(
             "projects:\n"
@@ -36,8 +37,9 @@ class TestChannelRouter:
         )
         from bot.router import ChannelRouter
         router = ChannelRouter(str(config_file))
-        result = router.resolve("myapp")
-        assert result == ["-100123", "-100456"]
+        channels, template = router.resolve("myapp")
+        assert channels == ["-100123", "-100456"]
+        assert template is None
 
     def test_resolve_unknown_project_raises_key_error(self, tmp_path):
         """resolve('noexist') raises KeyError with the project name in the message."""
@@ -66,6 +68,70 @@ class TestChannelRouter:
         source = inspect.getsource(router_module)
         assert "yaml.safe_load" in source, "Must use yaml.safe_load, not yaml.load"
         assert "yaml.load(" not in source, "Must NOT use yaml.load (unsafe)"
+
+    def test_dict_form_with_template_returns_tuple(self, tmp_path):
+        """resolve on dict-form project with template key returns (channels, template_str)."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  myapp:\n"
+            "    channels:\n"
+            "      - \"-100123\"\n"
+            '    template: "{project} released v{version}"\n'
+        )
+        from bot.router import ChannelRouter
+        router = ChannelRouter(str(config_file))
+        channels, template = router.resolve("myapp")
+        assert channels == ["-100123"]
+        assert template == "{project} released v{version}"
+
+    def test_dict_form_without_template_returns_none_template(self, tmp_path):
+        """resolve on dict-form project without template key returns template=None."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  myapp:\n"
+            "    channels:\n"
+            "      - \"-100123\"\n"
+        )
+        from bot.router import ChannelRouter
+        router = ChannelRouter(str(config_file))
+        channels, template = router.resolve("myapp")
+        assert channels == ["-100123"]
+        assert template is None
+
+    def test_mixed_projects_list_and_dict_form(self, tmp_path):
+        """Config with mixed list-form and dict-form projects resolves each correctly."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  listapp:\n"
+            "    - \"-100001\"\n"
+            "  dictapp:\n"
+            "    channels:\n"
+            "      - \"-100002\"\n"
+            '    template: "{project} v{version}"\n'
+        )
+        from bot.router import ChannelRouter
+        router = ChannelRouter(str(config_file))
+        list_channels, list_template = router.resolve("listapp")
+        dict_channels, dict_template = router.resolve("dictapp")
+        assert list_channels == ["-100001"]
+        assert list_template is None
+        assert dict_channels == ["-100002"]
+        assert dict_template == "{project} v{version}"
+
+    def test_invalid_project_entry_raises_value_error(self, tmp_path):
+        """A project entry that is not a list or dict raises ValueError on init."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  badapp: 12345\n"
+        )
+        from bot.router import ChannelRouter
+        with pytest.raises(ValueError) as exc_info:
+            ChannelRouter(str(config_file))
+        assert "badapp" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------
