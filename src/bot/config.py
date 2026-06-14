@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     # Required — no defaults; missing values raise ValidationError at startup
     telegram_bot_token: str
-    telegram_chat_id: str
+    routing_config_path: str
     webhook_secret: str
 
     # Optional with sensible defaults

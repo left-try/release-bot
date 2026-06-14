@@ -8,7 +8,7 @@
 ### Integration
 
 - [ ] **INTG-01**: Pipeline can POST a JSON release payload to a webhook endpoint (curl-compatible)
-- [ ] **INTG-02**: A CLI tool accepts release parameters and calls the webhook as a convenience wrapper
+- [x] **INTG-02**: A CLI tool accepts release parameters and calls the webhook as a convenience wrapper
 - [ ] **INTG-03**: Webhook returns a JSON response indicating success or failure with a descriptive message
 
 ### Routing
@@ -34,7 +34,7 @@
 ### Deployment
 
 - [ ] **DEPLOY-01**: Bot runs as a Docker container with a published Dockerfile
-- [ ] **DEPLOY-02**: Config file is mounted via Docker volume at a configurable path
+- [x] **DEPLOY-02**: Config file is mounted via Docker volume at a configurable path
 - [ ] **DEPLOY-03**: Telegram bot token and shared secret are loaded from environment variables (not hardcoded)
 
 ## v2 Requirements
@@ -75,7 +75,7 @@
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INTG-01 | Phase 1 | Pending |
-| INTG-02 | Phase 2 | Pending |
+| INTG-02 | Phase 2 | Complete |
 | INTG-03 | Phase 1 | Pending |
 | ROUT-01 | Phase 2 | Pending |
 | ROUT-02 | Phase 2 | Pending |
@@ -89,10 +89,11 @@
 | SEC-01 | Phase 1 | Pending |
 | SEC-02 | Phase 1 | Pending |
 | DEPLOY-01 | Phase 1 | Pending |
-| DEPLOY-02 | Phase 2 | Pending |
+| DEPLOY-02 | Phase 2 | Complete |
 | DEPLOY-03 | Phase 1 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 17 total
 - Mapped to phases: 17
 - Unmapped: 0

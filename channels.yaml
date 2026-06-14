@@ -1,0 +1,10 @@
+# Project-to-channel routing configuration.
+# Map each project name to a list of Telegram channel IDs.
+# Channel IDs are negative integers for supergroups/channels.
+# Restart the bot container after editing this file.
+projects:
+  myapp:
+    - "-1001234567890"
+  # otherapp:
+  #   - "-1009876543210"
+  #   - "-1005551234567"

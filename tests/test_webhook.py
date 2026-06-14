@@ -1,4 +1,4 @@
-"""Integration tests for POST /webhook endpoint (Task 2 TDD)."""
+"""Integration tests for POST /webhook endpoint (Phase 1 regression suite, updated for fanout)."""
 import pytest
 import httpx
 from unittest.mock import AsyncMock, patch, MagicMock
@@ -17,7 +17,10 @@ VALID_BODY = {"project": "my-app", "version": "1.2.3", "message": "Release notes
 @pytest.mark.asyncio
 async def test_valid_request_returns_200(client):
     """POST /webhook with valid auth and body returns 200 {"ok": true, ...}."""
-    with patch("bot.webhook.TelegramSender") as MockSender:
+    with patch("bot.webhook.ChannelRouter") as MockRouter, \
+         patch("bot.webhook.TelegramSender") as MockSender:
+        mock_router_instance = MockRouter.return_value
+        mock_router_instance.resolve.return_value = ["-100123456789"]
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}
@@ -27,7 +30,7 @@ async def test_valid_request_returns_200(client):
     assert response.status_code == 200
     body = response.json()
     assert body["ok"] is True
-    assert body["detail"] == "Message sent to Telegram"
+    assert "1/1" in body["detail"]
 
 
 # ---------------------------------------------------------------------------
@@ -69,13 +72,15 @@ async def test_wrong_token_returns_401(client):
 
 @pytest.mark.asyncio
 async def test_telegram_failure_returns_500(client):
-    """POST /webhook with valid auth but Telegram failure returns 500 {"ok": false}."""
-    # Build a mock httpx response for raise_for_status to raise on
+    """POST /webhook with valid auth but all Telegram channels fail returns 500."""
     mock_http_response = MagicMock(spec=httpx.Response)
     mock_http_response.status_code = 400
     mock_http_response.request = MagicMock()
 
-    with patch("bot.webhook.TelegramSender") as MockSender:
+    with patch("bot.webhook.ChannelRouter") as MockRouter, \
+         patch("bot.webhook.TelegramSender") as MockSender:
+        mock_router_instance = MockRouter.return_value
+        mock_router_instance.resolve.return_value = ["-100123456789"]
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             side_effect=httpx.HTTPStatusError(
@@ -120,7 +125,10 @@ async def test_get_method_returns_405(client):
 @pytest.mark.asyncio
 async def test_no_real_telegram_calls(client):
     """Ensure send_message is mocked and no real HTTP call to api.telegram.org is made."""
-    with patch("bot.webhook.TelegramSender") as MockSender:
+    with patch("bot.webhook.ChannelRouter") as MockRouter, \
+         patch("bot.webhook.TelegramSender") as MockSender:
+        mock_router_instance = MockRouter.return_value
+        mock_router_instance.resolve.return_value = ["-100123456789"]
         mock_instance = MockSender.return_value
         mock_instance.send_message = AsyncMock(
             return_value={"ok": True, "result": {"message_id": 1}}

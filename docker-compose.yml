@@ -8,4 +8,8 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      ROUTING_CONFIG_PATH: /etc/bot/channels.yaml
+    volumes:
+      - ./channels.yaml:/etc/bot/channels.yaml:ro
     restart: unless-stopped

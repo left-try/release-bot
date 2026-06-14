@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from bot.config import get_settings
+from bot.router import ChannelRouter
 from bot.webhook import router
 
 
@@ -22,7 +23,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     ValidationError is raised before uvicorn marks startup as complete
     and the process exits non-zero — satisfying the DEPLOY-03 constraint.
     """
-    get_settings()
+    settings = get_settings()
+    ChannelRouter(settings.routing_config_path)
     yield
 
 

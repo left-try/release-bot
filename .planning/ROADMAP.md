@@ -12,7 +12,7 @@
 ## Phases
 
 - [x] **Phase 1: Webhook Foundation** - Authenticated HTTP webhook receives a POST and delivers a message to a Telegram channel (completed 2026-06-12)
-- [ ] **Phase 2: Routing and CLI** - Config-driven project-to-channel routing and CLI convenience wrapper
+- [x] **Phase 2: Routing and CLI** - Config-driven project-to-channel routing and CLI convenience wrapper (completed 2026-06-14)
 - [ ] **Phase 3: Release Notifications** - Structured release message content with Markdown formatting and per-project template overrides
 
 ---
@@ -60,11 +60,11 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — ChannelRouter module, Settings update, webhook fanout handler, routing test suite
+- [x] 02-01-PLAN.md — ChannelRouter module, Settings update, webhook fanout handler, routing test suite
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — release-notify CLI, pyproject.toml console_scripts, pyyaml dependency, Docker volume mount
+- [x] 02-02-PLAN.md — release-notify CLI, pyproject.toml console_scripts, pyyaml dependency, Docker volume mount
 
 ### Phase 3: Release Notifications
 
@@ -89,7 +89,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
-| 2. Routing and CLI | 0/2 | Not started | - |
+| 2. Routing and CLI | 2/2 | Complete   | 2026-06-14 |
 | 3. Release Notifications | 0/? | Not started | - |
 
 ---

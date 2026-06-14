@@ -1,0 +1,68 @@
+"""release-notify CLI — posts a release notification to the webhook."""
+
+import argparse
+import json
+import os
+import sys
+
+import httpx
+
+
+def main() -> None:
+    """Entry point for the release-notify CLI tool."""
+    parser = argparse.ArgumentParser(
+        description="Post a release notification via the TG Release Bot webhook"
+    )
+    parser.add_argument(
+        "--project",
+        required=True,
+        help="Project name as defined in the routing config",
+    )
+    parser.add_argument(
+        "--version",
+        required=True,
+        help="Release version string e.g. 1.2.3",
+    )
+    parser.add_argument(
+        "--message",
+        required=True,
+        help="Release notes or changelog text",
+    )
+    args = parser.parse_args()
+
+    webhook_url = os.environ.get("WEBHOOK_URL")
+    webhook_secret = os.environ.get("WEBHOOK_SECRET")
+
+    if not webhook_url:
+        print("Error: WEBHOOK_URL environment variable is not set", file=sys.stderr)
+        sys.exit(1)
+
+    if not webhook_secret:
+        print("Error: WEBHOOK_SECRET environment variable is not set", file=sys.stderr)
+        sys.exit(1)
+
+    url = webhook_url.rstrip("/") + "/webhook"
+    headers = {
+        "Authorization": f"Bearer {webhook_secret}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "project": args.project,
+        "version": args.version,
+        "message": args.message,
+    }
+
+    try:
+        response = httpx.post(url, headers=headers, json=payload, timeout=30)
+        print(json.dumps(response.json(), indent=2))
+        if 200 <= response.status_code < 300:
+            sys.exit(0)
+        else:
+            sys.exit(1)
+    except Exception as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

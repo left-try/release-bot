@@ -1,4 +1,4 @@
-"""Unit tests for config, auth, and telegram modules (Task 1 TDD - RED phase)."""
+"""Unit tests for config, auth, and telegram modules (Task 1 TDD)."""
 import os
 import secrets
 import pytest
@@ -16,45 +16,47 @@ class TestSettings:
     def test_settings_missing_telegram_bot_token(self, monkeypatch):
         """Settings() without TELEGRAM_BOT_TOKEN raises ValidationError."""
         monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
-        monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+        monkeypatch.delenv("ROUTING_CONFIG_PATH", raising=False)
         monkeypatch.delenv("WEBHOOK_SECRET", raising=False)
-        # Need to clear lru_cache after env patching
-        from bot.config import get_settings
+        from bot.config import get_settings, Settings
         get_settings.cache_clear()
         with pytest.raises(Exception):  # pydantic ValidationError or SettingsError
-            from bot.config import Settings
-            Settings()
+            Settings(_env_file=None)
 
-    def test_settings_missing_telegram_chat_id(self, monkeypatch):
-        """Settings() without TELEGRAM_CHAT_ID raises ValidationError."""
+    def test_settings_missing_routing_config_path(self, monkeypatch):
+        """Settings() without ROUTING_CONFIG_PATH raises ValidationError."""
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "some-token")
-        monkeypatch.delenv("TELEGRAM_CHAT_ID", raising=False)
+        monkeypatch.delenv("ROUTING_CONFIG_PATH", raising=False)
         monkeypatch.delenv("WEBHOOK_SECRET", raising=False)
         from bot.config import get_settings, Settings
         get_settings.cache_clear()
         with pytest.raises(Exception):
-            Settings()
+            Settings(_env_file=None)
 
-    def test_settings_missing_webhook_secret(self, monkeypatch):
+    def test_settings_missing_webhook_secret(self, monkeypatch, tmp_path):
         """Settings() without WEBHOOK_SECRET raises ValidationError."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text("projects: {}\n")
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "some-token")
-        monkeypatch.setenv("TELEGRAM_CHAT_ID", "-100123456")
+        monkeypatch.setenv("ROUTING_CONFIG_PATH", str(config_file))
         monkeypatch.delenv("WEBHOOK_SECRET", raising=False)
         from bot.config import get_settings, Settings
         get_settings.cache_clear()
         with pytest.raises(Exception):
-            Settings()
+            Settings(_env_file=None)
 
-    def test_settings_all_vars_present(self, monkeypatch):
+    def test_settings_all_vars_present(self, monkeypatch, tmp_path):
         """Settings() with all required env vars succeeds."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text("projects: {}\n")
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
-        monkeypatch.setenv("TELEGRAM_CHAT_ID", "-100123456")
+        monkeypatch.setenv("ROUTING_CONFIG_PATH", str(config_file))
         monkeypatch.setenv("WEBHOOK_SECRET", "test-secret")
         from bot.config import get_settings, Settings
         get_settings.cache_clear()
-        s = Settings()
+        s = Settings(_env_file=None)
         assert s.telegram_bot_token == "test-token"
-        assert s.telegram_chat_id == "-100123456"
+        assert s.routing_config_path == str(config_file)
         assert s.webhook_secret == "test-secret"
 
 
@@ -66,12 +68,14 @@ class TestRequireAuth:
     """Verify require_auth dependency raises 401 for bad/missing token."""
 
     @pytest.mark.asyncio
-    async def test_valid_bearer_token_does_not_raise(self, monkeypatch):
+    async def test_valid_bearer_token_does_not_raise(self, monkeypatch, tmp_path):
         """Valid Bearer token passes without raising HTTPException."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text("projects: {}\n")
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
-        monkeypatch.setenv("TELEGRAM_CHAT_ID", "-100123456")
+        monkeypatch.setenv("ROUTING_CONFIG_PATH", str(config_file))
         monkeypatch.setenv("WEBHOOK_SECRET", "correct-secret")
-        from bot.config import get_settings
+        from bot.config import get_settings, Settings
         get_settings.cache_clear()
 
         from bot.auth import require_auth
@@ -79,15 +83,17 @@ class TestRequireAuth:
         request.headers = {"Authorization": "Bearer correct-secret"}
 
         # Should not raise
-        await require_auth(request=request, settings=get_settings())
+        await require_auth(request=request, settings=Settings(_env_file=None))
 
     @pytest.mark.asyncio
-    async def test_wrong_bearer_token_raises_401(self, monkeypatch):
+    async def test_wrong_bearer_token_raises_401(self, monkeypatch, tmp_path):
         """Wrong Bearer token raises HTTPException 401."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text("projects: {}\n")
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
-        monkeypatch.setenv("TELEGRAM_CHAT_ID", "-100123456")
+        monkeypatch.setenv("ROUTING_CONFIG_PATH", str(config_file))
         monkeypatch.setenv("WEBHOOK_SECRET", "correct-secret")
-        from bot.config import get_settings
+        from bot.config import get_settings, Settings
         get_settings.cache_clear()
 
         from bot.auth import require_auth
@@ -96,16 +102,18 @@ class TestRequireAuth:
         request.headers = {"Authorization": "Bearer wrong-secret"}
 
         with pytest.raises(HTTPException) as exc_info:
-            await require_auth(request=request, settings=get_settings())
+            await require_auth(request=request, settings=Settings(_env_file=None))
         assert exc_info.value.status_code == 401
 
     @pytest.mark.asyncio
-    async def test_missing_authorization_header_raises_401(self, monkeypatch):
+    async def test_missing_authorization_header_raises_401(self, monkeypatch, tmp_path):
         """Missing Authorization header raises HTTPException 401."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text("projects: {}\n")
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token")
-        monkeypatch.setenv("TELEGRAM_CHAT_ID", "-100123456")
+        monkeypatch.setenv("ROUTING_CONFIG_PATH", str(config_file))
         monkeypatch.setenv("WEBHOOK_SECRET", "correct-secret")
-        from bot.config import get_settings
+        from bot.config import get_settings, Settings
         get_settings.cache_clear()
 
         from bot.auth import require_auth
@@ -114,7 +122,7 @@ class TestRequireAuth:
         request.headers = {}
 
         with pytest.raises(HTTPException) as exc_info:
-            await require_auth(request=request, settings=get_settings())
+            await require_auth(request=request, settings=Settings(_env_file=None))
         assert exc_info.value.status_code == 401
 
     def test_auth_uses_compare_digest(self):
