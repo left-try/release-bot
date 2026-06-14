@@ -8,20 +8,12 @@ import asyncio
 import httpx
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 
 from bot.auth import require_auth
 from bot.config import Settings, get_settings
+from bot.formatter import ReleasePayload, format_release
 from bot.router import ChannelRouter
 from bot.telegram import TelegramSender
-
-
-class ReleasePayload(BaseModel):
-    """Schema for incoming release notification payload."""
-
-    project: str
-    version: str
-    message: str
 
 
 router = APIRouter()
@@ -56,7 +48,7 @@ async def handle_webhook(
             status_code=404,
         )
 
-    text = f"{payload.project} v{payload.version}\n\n{payload.message}"
+    text = format_release(payload)
 
     async def send_to_channel(chat_id: str) -> dict:
         """Send to a single channel; catch all exceptions for best-effort fanout."""
