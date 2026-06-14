@@ -84,7 +84,7 @@ Plans:
 Plans:
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — formatter module (ArtifactLink, ReleasePayload, format_release, escape_html), webhook wiring, structured notification tests
+- [x] 03-01-PLAN.md — formatter module (ArtifactLink, ReleasePayload, format_release, escape_html), webhook wiring, structured notification tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -98,7 +98,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
 | 2. Routing and CLI | 2/2 | Complete   | 2026-06-14 |
-| 3. Release Notifications | 0/2 | Not started | - |
+| 3. Release Notifications | 1/2 | In Progress|  |
 
 ---
 
