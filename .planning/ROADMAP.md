@@ -13,7 +13,7 @@
 
 - [x] **Phase 1: Webhook Foundation** - Authenticated HTTP webhook receives a POST and delivers a message to a Telegram channel (completed 2026-06-12)
 - [x] **Phase 2: Routing and CLI** - Config-driven project-to-channel routing and CLI convenience wrapper (completed 2026-06-14)
-- [ ] **Phase 3: Release Notifications** - Structured release message content with Markdown formatting and per-project template overrides
+- [x] **Phase 3: Release Notifications** - Structured release message content with Markdown formatting and per-project template overrides (completed 2026-06-14)
 
 ---
 
@@ -88,7 +88,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — per-project template override in ChannelRouter + channels.yaml, webhook template routing, CLI --artifacts argument
+- [x] 03-02-PLAN.md — per-project template override in ChannelRouter + channels.yaml, webhook template routing, CLI --artifacts argument
 
 ---
 
@@ -98,7 +98,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
 | 2. Routing and CLI | 2/2 | Complete   | 2026-06-14 |
-| 3. Release Notifications | 1/2 | In Progress|  |
+| 3. Release Notifications | 2/2 | Complete   | 2026-06-14 |
 
 ---
 
