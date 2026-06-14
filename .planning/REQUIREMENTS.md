@@ -20,11 +20,11 @@
 
 ### Notifications
 
-- [ ] **NOTIF-01**: Release notification includes package name and version
-- [ ] **NOTIF-02**: Release notification includes release notes or changelog text
-- [ ] **NOTIF-03**: Release notification includes one or more artifact links
-- [ ] **NOTIF-04**: Messages use a default Markdown template with sensible formatting
-- [ ] **NOTIF-05**: Per-project message template override is supported in the config file
+- [x] **NOTIF-01**: Release notification includes package name and version
+- [x] **NOTIF-02**: Release notification includes release notes or changelog text
+- [x] **NOTIF-03**: Release notification includes one or more artifact links
+- [x] **NOTIF-04**: Messages use a default Markdown template with sensible formatting
+- [x] **NOTIF-05**: Per-project message template override is supported in the config file
 
 ### Security
 
@@ -81,11 +81,11 @@
 | ROUT-02 | Phase 2 | Pending |
 | ROUT-03 | Phase 2 | Pending |
 | ROUT-04 | Phase 2 | Pending |
-| NOTIF-01 | Phase 3 | Pending |
-| NOTIF-02 | Phase 3 | Pending |
-| NOTIF-03 | Phase 3 | Pending |
-| NOTIF-04 | Phase 3 | Pending |
-| NOTIF-05 | Phase 3 | Pending |
+| NOTIF-01 | Phase 3 | Complete |
+| NOTIF-02 | Phase 3 | Complete |
+| NOTIF-03 | Phase 3 | Complete |
+| NOTIF-04 | Phase 3 | Complete |
+| NOTIF-05 | Phase 3 | Complete |
 | SEC-01 | Phase 1 | Pending |
 | SEC-02 | Phase 1 | Pending |
 | DEPLOY-01 | Phase 1 | Pending |

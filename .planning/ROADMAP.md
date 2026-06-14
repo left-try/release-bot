@@ -98,7 +98,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Webhook Foundation | 2/2 | Complete   | 2026-06-12 |
 | 2. Routing and CLI | 2/2 | Complete   | 2026-06-14 |
-| 3. Release Notifications | 2/2 | Complete   | 2026-06-14 |
+| 3. Release Notifications | 2/2 | Complete    | 2026-06-14 |
 
 ---
 
