@@ -230,3 +230,102 @@ class TestCliArtifacts:
         # artifacts key should be present as empty list (or absent — either is acceptable)
         artifacts = captured_payload.get("artifacts", [])
         assert artifacts == []
+
+
+class TestCliAttachments:
+    """Tests for --attachment and --attachment-url CLI arguments."""
+
+    def test_cli_with_attachment_url(self, monkeypatch):
+        """CLI with --attachment-url sends attachment_url in JSON payload."""
+        monkeypatch.setenv("WEBHOOK_URL", "http://localhost:8080")
+        monkeypatch.setenv("WEBHOOK_SECRET", "mysecret")
+
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {"ok": True, "detail": "Sent to 1/1 channels"}
+
+        captured_payload = {}
+
+        def mock_post(url, headers, json, timeout):
+            captured_payload.update(json)
+            return mock_response
+
+        with patch("httpx.post", side_effect=mock_post):
+            with patch(
+                "sys.argv",
+                [
+                    "release-notify",
+                    "--project", "myapp",
+                    "--version", "1.0.0",
+                    "--message", "deploy",
+                    "--attachment-url", "https://example.com/banner.png",
+                ],
+            ):
+                with pytest.raises(SystemExit) as exc_info:
+                    main()
+
+        assert exc_info.value.code == 0
+        assert captured_payload["attachment_url"] == "https://example.com/banner.png"
+
+    def test_cli_with_local_attachment_file(self, monkeypatch, tmp_path):
+        """CLI with --attachment uploads file via multipart/form-data."""
+        monkeypatch.setenv("WEBHOOK_URL", "http://localhost:8080")
+        monkeypatch.setenv("WEBHOOK_SECRET", "mysecret")
+
+        test_file = tmp_path / "app-release.zip"
+        test_file.write_bytes(b"dummy zip data")
+
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {"ok": True, "detail": "Sent to 1/1 channels"}
+
+        captured_kwargs = {}
+
+        def mock_post(url, headers, data, files, timeout):
+            captured_kwargs["headers"] = headers
+            captured_kwargs["data"] = data
+            captured_kwargs["files"] = files
+            return mock_response
+
+        with patch("httpx.post", side_effect=mock_post):
+            with patch(
+                "sys.argv",
+                [
+                    "release-notify",
+                    "--project", "myapp",
+                    "--version", "1.0.0",
+                    "--message", "deploy",
+                    "--attachment", str(test_file),
+                ],
+            ):
+                with pytest.raises(SystemExit) as exc_info:
+                    main()
+
+        assert exc_info.value.code == 0
+        assert captured_kwargs["data"]["project"] == "myapp"
+        assert captured_kwargs["data"]["version"] == "1.0.0"
+        assert "attachment" in captured_kwargs["files"]
+        assert captured_kwargs["files"]["attachment"][0] == "app-release.zip"
+
+    def test_cli_with_nonexistent_attachment_file_exits_1(self, monkeypatch, capsys):
+        """CLI with nonexistent --attachment file prints error and exits 1."""
+        monkeypatch.setenv("WEBHOOK_URL", "http://localhost:8080")
+        monkeypatch.setenv("WEBHOOK_SECRET", "mysecret")
+
+        with patch(
+            "sys.argv",
+            [
+                "release-notify",
+                "--project", "myapp",
+                "--version", "1.0.0",
+                "--message", "deploy",
+                "--attachment", "/nonexistent/path/to/file.zip",
+            ],
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+
+        assert exc_info.value.code == 1
+        captured = capsys.readouterr()
+        assert "Attachment file not found" in captured.err
+

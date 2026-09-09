@@ -36,6 +36,7 @@ class ReleasePayload(BaseModel):
     version: str
     message: str
     artifacts: list[ArtifactLink] = Field(default_factory=list)
+    attachment_url: str | None = None
 
 
 DEFAULT_TEMPLATE = "{project} v{version}\n\n{notes}\n\n{artifact_links}"

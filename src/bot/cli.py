@@ -35,6 +35,14 @@ def main() -> None:
         metavar="NAME=URL",
         help="Artifact link as 'Name=URL'. Repeat for multiple artifacts.",
     )
+    parser.add_argument(
+        "--attachment-url",
+        help="Direct URL of an attachment to send with the release message",
+    )
+    parser.add_argument(
+        "--attachment",
+        help="Path to a local file to upload as an attachment with the release message",
+    )
     args = parser.parse_args()
 
     webhook_url = os.environ.get("WEBHOOK_URL")
@@ -48,11 +56,11 @@ def main() -> None:
         print("Error: WEBHOOK_SECRET environment variable is not set", file=sys.stderr)
         sys.exit(1)
 
+    if args.attachment and not os.path.isfile(args.attachment):
+        print(f"Error: Attachment file not found: {args.attachment}", file=sys.stderr)
+        sys.exit(1)
+
     url = webhook_url.rstrip("/") + "/webhook"
-    headers = {
-        "Authorization": f"Bearer {webhook_secret}",
-        "Content-Type": "application/json",
-    }
     artifacts = []
     for item in args.artifacts:
         if "=" not in item:
@@ -61,15 +69,39 @@ def main() -> None:
         artifact_name, artifact_url = item.split("=", 1)
         artifacts.append({"name": artifact_name, "url": artifact_url})
 
-    payload = {
-        "project": args.project,
-        "version": args.version,
-        "message": args.message,
-        "artifacts": artifacts,
-    }
-
     try:
-        response = httpx.post(url, headers=headers, json=payload, timeout=30)
+        if args.attachment:
+            headers = {
+                "Authorization": f"Bearer {webhook_secret}",
+            }
+            data = {
+                "project": args.project,
+                "version": args.version,
+                "message": args.message,
+                "artifacts": json.dumps(artifacts),
+            }
+            if args.attachment_url:
+                data["attachment_url"] = args.attachment_url
+
+            with open(args.attachment, "rb") as f:
+                files = {"attachment": (os.path.basename(args.attachment), f)}
+                response = httpx.post(url, headers=headers, data=data, files=files, timeout=30)
+        else:
+            headers = {
+                "Authorization": f"Bearer {webhook_secret}",
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "project": args.project,
+                "version": args.version,
+                "message": args.message,
+                "artifacts": artifacts,
+            }
+            if args.attachment_url:
+                payload["attachment_url"] = args.attachment_url
+
+            response = httpx.post(url, headers=headers, json=payload, timeout=30)
+
         print(json.dumps(response.json(), indent=2))
         if 200 <= response.status_code < 300:
             sys.exit(0)
@@ -82,3 +114,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

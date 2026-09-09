@@ -204,3 +204,130 @@ class TestTelegramSender:
         result = await sender.send_message(chat_id="-100999", text="Test")
 
         assert result == expected
+
+    @pytest.mark.asyncio
+    async def test_send_photo_url(self):
+        """send_photo with URL passes photo and caption in JSON payload."""
+        from bot.telegram import TelegramSender
+
+        mock_response = MagicMock()
+        mock_response.raise_for_status = MagicMock()
+        mock_response.json = MagicMock(return_value={"ok": True, "result": {"message_id": 10}})
+
+        mock_client = AsyncMock()
+        mock_client.post = AsyncMock(return_value=mock_response)
+
+        sender = TelegramSender(bot_token="test-token", http_client=mock_client)
+        result = await sender.send_photo(
+            chat_id="-100999",
+            photo="https://example.com/image.png",
+            caption="Release Banner",
+        )
+
+        assert result["ok"] is True
+        call_args = mock_client.post.call_args
+        assert "sendPhoto" in call_args[0][0]
+        json_body = call_args.kwargs.get("json", {})
+        assert json_body.get("chat_id") == "-100999"
+        assert json_body.get("photo") == "https://example.com/image.png"
+        assert json_body.get("caption") == "Release Banner"
+        assert json_body.get("parse_mode") == "HTML"
+
+    @pytest.mark.asyncio
+    async def test_send_photo_file(self):
+        """send_photo with file tuple posts multipart data and files."""
+        from bot.telegram import TelegramSender
+
+        mock_response = MagicMock()
+        mock_response.raise_for_status = MagicMock()
+        mock_response.json = MagicMock(return_value={"ok": True, "result": {"message_id": 11}})
+
+        mock_client = AsyncMock()
+        mock_client.post = AsyncMock(return_value=mock_response)
+
+        sender = TelegramSender(bot_token="test-token", http_client=mock_client)
+        result = await sender.send_photo(
+            chat_id="-100999",
+            photo=("banner.png", b"fake-png-bytes"),
+            caption="Release Banner",
+        )
+
+        assert result["ok"] is True
+        call_args = mock_client.post.call_args
+        assert "sendPhoto" in call_args[0][0]
+        data = call_args.kwargs.get("data", {})
+        files = call_args.kwargs.get("files", {})
+        assert data.get("chat_id") == "-100999"
+        assert data.get("caption") == "Release Banner"
+        assert files.get("photo") == ("banner.png", b"fake-png-bytes")
+
+    @pytest.mark.asyncio
+    async def test_send_document_url(self):
+        """send_document with URL passes document and caption in JSON payload."""
+        from bot.telegram import TelegramSender
+
+        mock_response = MagicMock()
+        mock_response.raise_for_status = MagicMock()
+        mock_response.json = MagicMock(return_value={"ok": True, "result": {"message_id": 12}})
+
+        mock_client = AsyncMock()
+        mock_client.post = AsyncMock(return_value=mock_response)
+
+        sender = TelegramSender(bot_token="test-token", http_client=mock_client)
+        result = await sender.send_document(
+            chat_id="-100999",
+            document="https://example.com/release.tar.gz",
+            caption="Release Archive",
+        )
+
+        assert result["ok"] is True
+        call_args = mock_client.post.call_args
+        assert "sendDocument" in call_args[0][0]
+        json_body = call_args.kwargs.get("json", {})
+        assert json_body.get("chat_id") == "-100999"
+        assert json_body.get("document") == "https://example.com/release.tar.gz"
+        assert json_body.get("caption") == "Release Archive"
+
+    @pytest.mark.asyncio
+    async def test_send_document_file(self):
+        """send_document with file tuple posts multipart data and files."""
+        from bot.telegram import TelegramSender
+
+        mock_response = MagicMock()
+        mock_response.raise_for_status = MagicMock()
+        mock_response.json = MagicMock(return_value={"ok": True, "result": {"message_id": 13}})
+
+        mock_client = AsyncMock()
+        mock_client.post = AsyncMock(return_value=mock_response)
+
+        sender = TelegramSender(bot_token="test-token", http_client=mock_client)
+        result = await sender.send_document(
+            chat_id="-100999",
+            document=("archive.zip", b"fake-zip-bytes"),
+            caption="Release Archive",
+        )
+
+        assert result["ok"] is True
+        call_args = mock_client.post.call_args
+        assert "sendDocument" in call_args[0][0]
+        data = call_args.kwargs.get("data", {})
+        files = call_args.kwargs.get("files", {})
+        assert data.get("chat_id") == "-100999"
+        assert data.get("caption") == "Release Archive"
+        assert files.get("document") == ("archive.zip", b"fake-zip-bytes")
+
+    def test_is_image_filename(self):
+        """is_image_filename correctly identifies image extensions."""
+        from bot.telegram import is_image_filename
+
+        assert is_image_filename("banner.png") is True
+        assert is_image_filename("banner.PNG") is True
+        assert is_image_filename("photo.jpg") is True
+        assert is_image_filename("photo.jpeg") is True
+        assert is_image_filename("animation.gif") is True
+        assert is_image_filename("graphic.webp") is True
+        assert is_image_filename("https://example.com/image.png?v=1") is True
+        assert is_image_filename("release.zip") is False
+        assert is_image_filename("app.tar.gz") is False
+        assert is_image_filename("binary.exe") is False
+
