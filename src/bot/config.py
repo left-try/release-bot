@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8080
 
+    # Optional LLM integration settings
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-4.1-nano"
+    openai_base_url: str = "https://api.openai.com/v1"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

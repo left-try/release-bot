@@ -220,3 +220,43 @@ def test_release_payload_accepts_artifacts():
     )
     assert len(payload.artifacts) == 1
     assert payload.artifacts[0].name == "file"
+
+
+def test_release_payload_with_commits_only():
+    """ReleasePayload accepts commits when message is omitted."""
+    from bot.formatter import ReleasePayload
+    payload = ReleasePayload(project="x", version="1.0", commits="- fix: bug (abc)")
+    assert payload.commits == "- fix: bug (abc)"
+    assert payload.message is None
+
+
+def test_release_payload_with_commits_list():
+    """ReleasePayload accepts commits as a list of strings."""
+    from bot.formatter import ReleasePayload
+    payload = ReleasePayload(project="x", version="1.0", commits=["fix: bug", "feat: new"])
+    assert payload.commits == ["fix: bug", "feat: new"]
+
+
+def test_release_payload_missing_both_message_and_commits_raises():
+    """ReleasePayload raises ValueError if both message and commits are missing or empty."""
+    from bot.formatter import ReleasePayload
+    with pytest.raises(Exception):
+        ReleasePayload(project="x", version="1.0")
+
+    with pytest.raises(Exception):
+        ReleasePayload(project="x", version="1.0", message="", commits="")
+
+
+def test_format_commits_fallback_list():
+    """format_commits_fallback formats a list of commits into bullet points."""
+    from bot.formatter import format_commits_fallback
+    res = format_commits_fallback(["commit 1", "- commit 2", "* commit 3"])
+    assert res == "- commit 1\n- commit 2\n* commit 3"
+
+
+def test_format_commits_fallback_multiline_string():
+    """format_commits_fallback formats a multiline string of commits."""
+    from bot.formatter import format_commits_fallback
+    text = "first commit\n- second commit\n• third commit"
+    res = format_commits_fallback(text)
+    assert res == "- first commit\n- second commit\n• third commit"

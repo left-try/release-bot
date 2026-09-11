@@ -25,8 +25,15 @@ def main() -> None:
     )
     parser.add_argument(
         "--message",
-        required=True,
+        required=False,
+        default=None,
         help="Release notes or changelog text",
+    )
+    parser.add_argument(
+        "--commits",
+        required=False,
+        default=None,
+        help="Git commit log or list of commits to generate release notes from",
     )
     parser.add_argument(
         "--artifacts",
@@ -44,6 +51,10 @@ def main() -> None:
         help="Path to a local file to upload as an attachment with the release message",
     )
     args = parser.parse_args()
+
+    if not args.message and not args.commits:
+        print("Error: Either --message or --commits must be specified", file=sys.stderr)
+        sys.exit(1)
 
     webhook_url = os.environ.get("WEBHOOK_URL")
     webhook_secret = os.environ.get("WEBHOOK_SECRET")
@@ -77,9 +88,12 @@ def main() -> None:
             data = {
                 "project": args.project,
                 "version": args.version,
-                "message": args.message,
                 "artifacts": json.dumps(artifacts),
             }
+            if args.message:
+                data["message"] = args.message
+            if args.commits:
+                data["commits"] = args.commits
             if args.attachment_url:
                 data["attachment_url"] = args.attachment_url
 
@@ -94,9 +108,12 @@ def main() -> None:
             payload = {
                 "project": args.project,
                 "version": args.version,
-                "message": args.message,
                 "artifacts": artifacts,
             }
+            if args.message:
+                payload["message"] = args.message
+            if args.commits:
+                payload["commits"] = args.commits
             if args.attachment_url:
                 payload["attachment_url"] = args.attachment_url
 

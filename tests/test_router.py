@@ -175,3 +175,51 @@ class TestSettingsRoutingConfigPath:
         s = Settings(_env_file=None)
         assert not hasattr(s, "telegram_chat_id"), \
             "telegram_chat_id must be removed from Settings"
+
+
+class TestChannelRouterLLMConfig:
+    """Verify ChannelRouter parses optional llm configuration correctly."""
+
+    def test_llm_config_parsed(self, tmp_path):
+        """ChannelRouter correctly parses llm block in Form B."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  stovo:\n"
+            "    channels:\n"
+            "      - \"-100123\"\n"
+            "    llm:\n"
+            "      enabled: true\n"
+            "      system: \"System prompt here\"\n"
+            "      prompt: \"User prompt here\"\n"
+            "      model: \"gpt-4o\"\n"
+        )
+        from bot.router import ChannelRouter
+        router = ChannelRouter(str(config_file))
+        route = router.get_route("stovo")
+        assert route.channels == ["-100123"]
+        assert route.template is None
+        assert route.llm is not None
+        assert route.llm.enabled is True
+        assert route.llm.system == "System prompt here"
+        assert route.llm.prompt == "User prompt here"
+        assert route.llm.model == "gpt-4o"
+
+        # resolve() remains 2-tuple backwards compatible
+        channels, template = router.resolve("stovo")
+        assert channels == ["-100123"]
+        assert template is None
+
+    def test_invalid_llm_type_raises_value_error(self, tmp_path):
+        """Non-dict llm field raises ValueError."""
+        config_file = tmp_path / "channels.yaml"
+        config_file.write_text(
+            "projects:\n"
+            "  badapp:\n"
+            "    channels:\n"
+            "      - \"-100123\"\n"
+            "    llm: \"invalid-not-a-dict\"\n"
+        )
+        from bot.router import ChannelRouter
+        with pytest.raises(ValueError, match="'llm' must be a mapping"):
+            ChannelRouter(str(config_file))

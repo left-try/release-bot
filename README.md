@@ -54,10 +54,13 @@ All configuration is via environment variables (or a `.env` file for local dev).
 | Variable | Required | Description |
 |---|---|---|
 | `TELEGRAM_BOT_TOKEN` | ✓ | Bot API token from @BotFather |
-| `TELEGRAM_CHAT_ID` | ✓ | Target channel/chat ID (e.g. `-100123456789`) |
+| `ROUTING_CONFIG_PATH` | ✓ | Path to `channels.yaml` routing config |
 | `WEBHOOK_SECRET` | ✓ | Shared secret for `Authorization: Bearer` header |
 | `HOST` | — | Bind address (default: `0.0.0.0`) |
 | `PORT` | — | Listen port (default: `8080`) |
+| `OPENAI_API_KEY` | — | API key for automatic release notes generation via LLM |
+| `OPENAI_MODEL` | — | LLM model (default: `gpt-4.1-nano`) |
+| `OPENAI_BASE_URL` | — | OpenAI-compatible endpoint (default: `https://api.openai.com/v1`) |
 
 ## API
 
@@ -74,11 +77,17 @@ Content-Type: application/json
 
 **Body**
 
+Provide either `message`, `commits` (which the bot summarizes with the LLM or formats as bullet points), or both:
+
 ```json
 {
   "project": "my-service",
   "version": "1.2.3",
-  "message": "What changed in this release."
+  "message": "Optional custom message or header notes",
+  "commits": "- fix: crash on launch (abc1234)\n- feat: added notifications (def5678)",
+  "artifacts": [
+    {"name": "APK Download", "url": "https://example.com/app.apk"}
+  ]
 }
 ```
 
@@ -86,22 +95,41 @@ Content-Type: application/json
 
 | Status | Body | Meaning |
 |---|---|---|
-| `200` | `{"ok": true, "detail": "Message sent to Telegram"}` | Notification delivered |
+| `200` | `{"ok": true, "detail": "Sent to N/M channels", "results": [...]}` | Notification delivered |
 | `401` | `{"ok": false, "detail": "Unauthorized"}` | Missing or invalid token |
+| `404` | `{"ok": false, "detail": "Unknown project: '...'"` | Project not found in routing config |
 | `422` | `{"ok": false, "detail": "..."}` | Malformed request body |
 | `500` | `{"ok": false, "detail": "..."}` | Telegram delivery error |
 
 ## CI/CD integration examples
 
-### GitHub Actions
+### GitHub Actions (Sending Commits for LLM Summarization)
 
 ```yaml
-- name: Notify release
+- name: Notify release-bot
+  env:
+    BEFORE: ${{ github.event.before }}
+    SHA: ${{ github.sha }}
   run: |
-    curl -fsSL -X POST ${{ secrets.RELEASE_BOT_URL }}/webhook \
+    # Collect commit log
+    if [ "${{ github.event_name }}" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+      RANGE="${BEFORE}..${SHA}"
+    else
+      RANGE="-20"
+    fi
+    COMMITS=$(git log --pretty=format:'- %s (%h)' "$RANGE" 2>/dev/null | head -40)
+    [ -z "$COMMITS" ] && COMMITS=$(git log -15 --pretty=format:'- %s (%h)')
+
+    # Send commits to release-bot (LLM processes notes and posts to Telegram)
+    jq -n \
+      --arg project "stovo-android" \
+      --arg version "${{ steps.patch.outputs.version }}" \
+      --arg commits "$COMMITS" \
+      '{project: $project, version: $version, commits: $commits}' | \
+    curl -fsSL -X POST "${{ secrets.RELEASE_BOT_URL }}/webhook" \
       -H "Authorization: Bearer ${{ secrets.RELEASE_BOT_SECRET }}" \
       -H "Content-Type: application/json" \
-      -d "{\"project\": \"${{ github.repository }}\", \"version\": \"${{ github.ref_name }}\", \"message\": \"${{ github.event.release.body }}\"}"
+      -d @-
 ```
 
 ### GitLab CI
@@ -110,10 +138,16 @@ Content-Type: application/json
 notify:
   script:
     - |
+      COMMITS=$(git log -10 --pretty=format:'- %s (%h)')
+      jq -n \
+        --arg project "$CI_PROJECT_NAME" \
+        --arg version "${CI_COMMIT_TAG:-$CI_COMMIT_SHORT_SHA}" \
+        --arg commits "$COMMITS" \
+        '{project: $project, version: $version, commits: $commits}' | \
       curl -fsSL -X POST "$RELEASE_BOT_URL/webhook" \
         -H "Authorization: Bearer $RELEASE_BOT_SECRET" \
         -H "Content-Type: application/json" \
-        -d "{\"project\": \"$CI_PROJECT_NAME\", \"version\": \"$CI_COMMIT_TAG\", \"message\": \"New release\"}"
+        -d @-
 ```
 
 ### Plain shell / any pipeline

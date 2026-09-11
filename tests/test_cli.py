@@ -329,3 +329,50 @@ class TestCliAttachments:
         captured = capsys.readouterr()
         assert "Attachment file not found" in captured.err
 
+
+class TestCliCommits:
+    """Tests for --commits CLI argument."""
+
+    def test_cli_with_commits_only_succeeds(self, monkeypatch):
+        """CLI with --commits instead of --message sends commits in JSON payload."""
+        monkeypatch.setenv("WEBHOOK_URL", "http://localhost:8080")
+        monkeypatch.setenv("WEBHOOK_SECRET", "mysecret")
+
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {"ok": True, "detail": "Sent"}
+
+        captured_kwargs = {}
+
+        def mock_post(url, **kwargs):
+            captured_kwargs.update(kwargs)
+            return mock_response
+
+        with patch("httpx.post", side_effect=mock_post):
+            with patch(
+                "sys.argv",
+                ["release-notify", "--project", "myapp", "--version", "1.0.0", "--commits", "- fix bug"],
+            ):
+                with pytest.raises(SystemExit) as exc_info:
+                    main()
+
+        assert exc_info.value.code == 0
+        assert captured_kwargs["json"]["commits"] == "- fix bug"
+        assert "message" not in captured_kwargs["json"]
+
+    def test_cli_missing_both_message_and_commits_exits_1(self, monkeypatch, capsys):
+        """CLI without --message and without --commits prints error and exits 1."""
+        monkeypatch.setenv("WEBHOOK_URL", "http://localhost:8080")
+        monkeypatch.setenv("WEBHOOK_SECRET", "mysecret")
+
+        with patch(
+            "sys.argv",
+            ["release-notify", "--project", "myapp", "--version", "1.0.0"],
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                main()
+
+        assert exc_info.value.code == 1
+        captured = capsys.readouterr()
+        assert "Either --message or --commits must be specified" in captured.err
+

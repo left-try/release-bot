@@ -16,7 +16,7 @@ links client-side. URL scheme validation is out of scope for v1 (NOTIF-03).
 """
 import html
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ArtifactLink(BaseModel):
@@ -30,13 +30,56 @@ class ReleasePayload(BaseModel):
     """Schema for an incoming release notification payload.
 
     This is the canonical definition — webhook.py imports from here.
+    Either `message` or `commits` (or both) must be provided.
     """
 
     project: str
     version: str
-    message: str
+    message: str | None = None
+    commits: str | list[str] | None = None
     artifacts: list[ArtifactLink] = Field(default_factory=list)
     attachment_url: str | None = None
+
+    @model_validator(mode="after")
+    def check_message_or_commits(self) -> "ReleasePayload":
+        """Ensure that at least one of message or commits is non-empty."""
+        has_message = bool(self.message and self.message.strip())
+        has_commits = bool(
+            self.commits
+            and (
+                isinstance(self.commits, list)
+                and len(self.commits) > 0
+                or isinstance(self.commits, str)
+                and self.commits.strip()
+            )
+        )
+        if not has_message and not has_commits:
+            raise ValueError("Either 'message' or 'commits' must be provided")
+        return self
+
+
+def format_commits_fallback(commits: str | list[str]) -> str:
+    """Format raw commits into a clean bullet list for release notes fallback.
+
+    Args:
+        commits: A string of commits or a list of commit strings.
+
+    Returns:
+        A formatted string with commits as bullet points.
+    """
+    if isinstance(commits, list):
+        items = [c.strip() for c in commits if c and c.strip()]
+    else:
+        items = [line.strip() for line in commits.splitlines() if line.strip()]
+
+    formatted_lines = []
+    for item in items:
+        if item.startswith(("-", "*", "•")):
+            formatted_lines.append(item)
+        else:
+            formatted_lines.append(f"- {item}")
+
+    return "\n".join(formatted_lines)
 
 
 DEFAULT_TEMPLATE = "{project} v{version}\n\n{notes}\n\n{artifact_links}"
@@ -80,7 +123,7 @@ def format_release(
     """
     escaped_project = escape_html(payload.project)
     escaped_version = escape_html(payload.version)
-    escaped_notes = escape_html(payload.message)
+    escaped_notes = escape_html(payload.message or "")
 
     rendered_links = []
     for artifact in payload.artifacts:

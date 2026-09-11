@@ -9,11 +9,18 @@
 #   myapp:
 #     - "-1001234567890"
 #
-# Form B (dict) — channels plus optional per-project template override:
+# Form B (dict) — channels plus optional per-project template and LLM override:
 #   myapp-custom:
 #     channels:
 #       - "-1001234567890"
 #     template: "{project} v{version} released!\n\n{notes}\n\nDownloads:\n{artifact_links}"
+#     llm:
+#       enabled: true
+#       system: "You write concise mobile app release notes."
+#       prompt: >
+#         Write short release notes for the mobile app.
+#         Audience: end users. Plain text, friendly tone, 2-5 bullet points.
+#       model: "gpt-4.1-nano"
 #
 # Supported template placeholders: {project}, {version}, {notes}, {artifact_links}
 
@@ -24,8 +31,16 @@ projects:
   #   - "-1009876543210"
   #   - "-1005551234567"
   #
-  # Example with custom template (dict-form):
-  # myapp-custom:
+  # Example with custom template and LLM notes generation (dict-form):
+  # stovo-android:
   #   channels:
   #     - "-1001234567890"
-  #   template: "{project} v{version} released!\n\n{notes}\n\nDownloads:\n{artifact_links}"
+  #   template: "{project} v{version}\n\n{notes}\n\n{artifact_links}"
+  #   llm:
+  #     enabled: true
+  #     system: "You write concise mobile app release notes for family users."
+  #     prompt: >
+  #       Write short release notes for the Stovo family messenger Android app.
+  #       Audience: family members, not developers.
+  #       Format: plain text, 2-5 bullet points, friendly tone. Match the language of the commits.
+  #       No markdown headers, no hype.

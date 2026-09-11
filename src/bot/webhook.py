@@ -13,8 +13,9 @@ from pydantic import ValidationError
 
 from bot.auth import require_auth
 from bot.config import Settings, get_settings
-from bot.formatter import ReleasePayload, format_release
-from bot.router import ChannelRouter
+from bot.formatter import ReleasePayload, format_commits_fallback, format_release
+from bot.llm import LLMService
+from bot.router import ChannelRouter, ProjectRoute
 from bot.telegram import TelegramSender, is_image_filename
 
 
@@ -45,11 +46,12 @@ async def handle_webhook(
     content_type = request.headers.get("content-type", "")
     uploaded_file_tuple: tuple[str, bytes] | None = None
 
-    if content_type.startswith("multipart/form-data"):
+    if content_type.startswith("multipart/form-data") or content_type.startswith("application/x-www-form-urlencoded"):
         form = await request.form()
         project = form.get("project")
         version = form.get("version")
         message = form.get("message")
+        commits = form.get("commits")
         attachment_url = form.get("attachment_url")
         artifacts_raw = form.get("artifacts")
         artifacts = []
@@ -73,6 +75,7 @@ async def handle_webhook(
             "project": project,
             "version": version,
             "message": message,
+            "commits": commits,
             "artifacts": artifacts,
         }
         if attachment_url:
@@ -100,6 +103,38 @@ async def handle_webhook(
             content={"ok": False, "detail": exc.args[0]},
             status_code=404,
         )
+
+    llm_config = None
+    try:
+        route = channel_router.get_route(payload.project)
+        if isinstance(route, ProjectRoute):
+            llm_config = route.llm
+    except Exception:
+        llm_config = None
+
+    # Process commits with LLM or fallback if provided
+    if payload.commits:
+        if llm_config and not llm_config.enabled:
+            notes = format_commits_fallback(payload.commits)
+        elif settings.openai_api_key:
+            llm_service = LLMService(
+                api_key=settings.openai_api_key,
+                default_model=settings.openai_model,
+                base_url=settings.openai_base_url,
+            )
+            notes = await llm_service.generate_release_notes(
+                commits=payload.commits,
+                prompt=llm_config.prompt if llm_config else None,
+                system_prompt=llm_config.system if llm_config else None,
+                model=llm_config.model if llm_config else None,
+            )
+        else:
+            notes = format_commits_fallback(payload.commits)
+
+        if payload.message and payload.message.strip():
+            payload.message = f"{payload.message.strip()}\n\n{notes}"
+        else:
+            payload.message = notes
 
     text = format_release(payload, template=template) if template is not None else format_release(payload)
 
