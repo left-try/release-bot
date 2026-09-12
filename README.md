@@ -3,7 +3,7 @@
 A lightweight Telegram bot that receives release events from any CI/CD pipeline and posts formatted notifications to a configured Telegram channel — with a single `curl` call.
 
 ```
-CI/CD pipeline  ──POST /webhook──►  release-bot  ──sendMessage──►  Telegram channel
+CI/CD pipeline ──> POST /webhook ──> release-bot ──> sendMessage ──> Telegram channel
 ```
 
 ## Features
