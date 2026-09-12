@@ -13,6 +13,7 @@ CI/CD pipeline  ──POST /webhook──►  release-bot  ──sendMessage─�
 - **JSON responses** — every response is `{"ok": bool, "detail": "..."}` for easy pipeline scripting
 - **Docker-first** — ships as a container; all config via environment variables, nothing hardcoded
 - **Fail-fast startup** — missing env vars cause a non-zero exit at boot, not a silent runtime crash
+- **AI release notes** — turn commit messages into concise, audience-appropriate release notes with OpenAI or any OpenAI-compatible API
 
 ## Quick start
 
@@ -58,8 +59,8 @@ All configuration is via environment variables (or a `.env` file for local dev).
 | `WEBHOOK_SECRET` | ✓ | Shared secret for `Authorization: Bearer` header |
 | `HOST` | — | Bind address (default: `0.0.0.0`) |
 | `PORT` | — | Listen port (default: `8080`) |
-| `OPENAI_API_KEY` | — | API key for automatic release notes generation via LLM |
-| `OPENAI_MODEL` | — | LLM model (default: `gpt-4.1-nano`) |
+| `OPENAI_API_KEY` | — | Enables AI release-note generation when a request includes `commits` |
+| `OPENAI_MODEL` | — | Default model for AI release notes (default: `gpt-4.1-nano`) |
 | `OPENAI_BASE_URL` | — | OpenAI-compatible endpoint (default: `https://api.openai.com/v1`) |
 
 ## API
@@ -100,6 +101,38 @@ Provide either `message`, `commits` (which the bot summarizes with the LLM or fo
 | `404` | `{"ok": false, "detail": "Unknown project: '...'"` | Project not found in routing config |
 | `422` | `{"ok": false, "detail": "..."}` | Malformed request body |
 | `500` | `{"ok": false, "detail": "..."}` | Telegram delivery error |
+
+### AI-generated release notes
+
+Include `commits` in a release payload to generate readable notes automatically. The field accepts either a newline-delimited string or a JSON array of commit messages. With `OPENAI_API_KEY` configured, the bot calls the configured OpenAI-compatible chat-completions endpoint; this works with OpenAI as well as compatible providers such as Ollama, vLLM, Groq, and DeepSeek.
+
+If `message` is also provided, it is retained above the generated notes. If no API key is configured, AI is disabled for the project, or the provider request fails or times out, the bot still delivers the notification with the commits formatted as a bullet list.
+
+Set the optional environment variables in `.env` (or your container environment):
+
+```dotenv
+OPENAI_API_KEY=your-api-key
+OPENAI_MODEL=gpt-4.1-nano
+OPENAI_BASE_URL=https://api.openai.com/v1
+```
+
+You can customize the model and prompts for each project in `channels.yaml`:
+
+```yaml
+projects:
+  mobile-app:
+    channels:
+      - "-1001234567890"
+    llm:
+      enabled: true
+      system: "You write concise mobile app release notes for end users."
+      prompt: >
+        Write 2–5 friendly plain-text bullet points from these commits.
+        Match the language of the commits. No headings or hype.
+      model: "gpt-4.1-nano"
+```
+
+Set `llm.enabled: false` for a project that should always use the deterministic commit-list fallback. The project prompt may include `{commits}`; when it does, the bot replaces that placeholder with the submitted commit text.
 
 ## CI/CD integration examples
 
